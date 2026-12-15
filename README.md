@@ -3,6 +3,7 @@
 [![Static checks](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/static-checks.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/static-checks.yml)
 [![API tests](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/api-tests.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/api-tests.yml)
 [![UI tests](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ui-tests.yml)
+[![Accessibility](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/accessibility.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/accessibility.yml)
 [![Quality dashboard](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/quality-dashboard.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/quality-dashboard.yml)
 ![Testes](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Ftests.json)
 ![Taxa de sucesso](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Fpass-rate.json)
@@ -109,7 +110,8 @@ npm run app:down
 | Script                                        | O que faz                                   |
 | --------------------------------------------- | ------------------------------------------- |
 | `npm run test:api`                            | só a suíte de API                           |
-| `npm run test:ui`                             | UI e acessibilidade no Chromium             |
+| `npm run test:ui`                             | UI no Chromium                              |
+| `npm run test:a11y`                           | acessibilidade (axe-core)                   |
 | `npm run test:smoke`                          | testes marcados com `@smoke`                |
 | `npm run report`                              | abre o relatório HTML do Playwright         |
 | `npm run metrics`                             | gera o dashboard local em `site/index.html` |
@@ -126,6 +128,7 @@ Cada responsabilidade tem o próprio workflow, e os jobs rodam em paralelo:
 | `static-checks.yml`     | Pull request                    | ESLint, `tsc` e Prettier                                                               |
 | `api-tests.yml`         | Pull request que muda código    | Projeto `api`, sem instalar navegador                                                  |
 | `ui-tests.yml`          | Pull request que muda código    | Projetos `ui-chromium` e `ui-firefox` em paralelo (matriz)                             |
+| `accessibility.yml`     | Pull request que muda código    | Projeto `a11y` (axe-core no Chromium), separado da UI funcional                        |
 | `quality-dashboard.yml` | Push na `main`, diário e manual | Todas as suítes em paralelo, junta os relatórios e publica o dashboard no GitHub Pages |
 | `_playwright.yml`       | Reutilizável                    | Sobe o Juice Shop como serviço, roda um projeto e envia um _blob report_               |
 

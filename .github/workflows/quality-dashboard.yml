@@ -21,6 +21,12 @@ jobs:
     with:
       project: api
 
+  a11y:
+    uses: ./.github/workflows/_playwright.yml
+    with:
+      project: a11y
+      browser: chromium
+
   ui:
     name: ui
     strategy:
@@ -34,7 +40,7 @@ jobs:
 
   publish:
     name: Merge reports and publish
-    needs: [api, ui]
+    needs: [api, a11y, ui]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

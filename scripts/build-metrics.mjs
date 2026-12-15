@@ -107,6 +107,12 @@ function collectTests(rep) {
   return found;
 }
 
+function layerOf(project) {
+  if (project === 'api') return 'API';
+  if (project === 'a11y') return 'A11y';
+  return 'UI';
+}
+
 function unique(list) {
   return [...new Set(list)];
 }
@@ -143,7 +149,7 @@ function buildMetrics(all, rep) {
       ...req,
       status,
       tests: unique(linked.map((t) => t.title)),
-      layers: unique(linked.map((t) => (t.project === 'api' ? 'API' : 'UI'))).sort(),
+      layers: unique(linked.map((t) => layerOf(t.project))).sort(),
     };
   });
   const unknownRequirements = unique(all.flatMap((t) => t.requirements)).filter(

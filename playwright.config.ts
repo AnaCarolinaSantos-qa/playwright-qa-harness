@@ -37,7 +37,12 @@ export default defineConfig({
     },
     {
       name: 'ui-chromium',
-      testMatch: ['ui/**/*.spec.ts', 'a11y/**/*.spec.ts'],
+      testMatch: ['ui/**/*.spec.ts'],
+      use: { ...devices['Desktop Chrome'], ...chromiumLaunch },
+    },
+    {
+      name: 'a11y',
+      testMatch: ['a11y/**/*.spec.ts'],
       use: { ...devices['Desktop Chrome'], ...chromiumLaunch },
     },
     {

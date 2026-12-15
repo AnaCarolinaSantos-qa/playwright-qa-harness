@@ -6,9 +6,10 @@ Playwright + TypeScript test harness for OWASP Juice Shop (v20.5.0, Docker). API
 
 ```bash
 npm run app:up            # start Juice Shop on http://localhost:3000 (waits until healthy)
-npm test                  # all projects: api, ui-chromium, ui-firefox
+npm test                  # all projects: api, ui-chromium, ui-firefox, a11y
 npm run test:api          # API only (fast, no browser)
-npm run test:ui           # UI + accessibility on Chromium
+npm run test:ui           # UI on Chromium
+npm run test:a11y         # accessibility (axe-core)
 npx playwright test path/to/file.spec.ts --project=ui-chromium
 npx playwright test -g "test title" --repeat-each=10   # stability check
 npm run lint && npm run typecheck && npm run format:check

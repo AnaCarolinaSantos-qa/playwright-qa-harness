@@ -6,7 +6,7 @@ on:
   workflow_call:
     inputs:
       project:
-        description: Playwright project to run (api, ui-chromium, ui-firefox)
+        description: Playwright project to run (api, a11y, ui-chromium, ui-firefox)
         required: true
         type: string
       browser:
