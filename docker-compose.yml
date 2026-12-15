@@ -4,10 +4,11 @@ services:
     ports:
       - '3000:3000'
     healthcheck:
+      # The image is distroless: no shell or curl, and node is not on PATH.
       test:
         [
           'CMD',
-          'node',
+          '/nodejs/bin/node',
           '-e',
           "fetch('http://localhost:3000/rest/admin/application-version').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
         ]
