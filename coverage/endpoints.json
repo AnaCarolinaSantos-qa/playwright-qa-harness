@@ -1,0 +1,22 @@
+{
+  "$comment": "REST endpoints of the application under test that are in scope. API clients record each call, and the metrics script compares the calls with this catalog.",
+  "endpoints": [
+    "POST /api/Users",
+    "POST /rest/user/login",
+    "GET /rest/user/whoami",
+    "GET /api/Products",
+    "GET /rest/products/search",
+    "GET /rest/products/{id}/reviews",
+    "PUT /rest/products/{id}/reviews",
+    "GET /rest/basket/{id}",
+    "POST /api/BasketItems",
+    "PUT /api/BasketItems/{id}",
+    "DELETE /api/BasketItems/{id}",
+    "POST /rest/basket/{id}/checkout",
+    "GET /api/Addresss",
+    "POST /api/Addresss",
+    "GET /api/Cards",
+    "POST /api/Cards",
+    "GET /api/SecurityQuestions"
+  ]
+}

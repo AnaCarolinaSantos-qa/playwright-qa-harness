@@ -1,0 +1,93 @@
+name: Quality dashboard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily run keeps the dashboard and trends current even without commits.
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  api:
+    uses: ./.github/workflows/_playwright.yml
+    with:
+      project: api
+
+  a11y:
+    uses: ./.github/workflows/_playwright.yml
+    with:
+      project: a11y
+      browser: chromium
+
+  ui:
+    name: ui
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    uses: ./.github/workflows/_playwright.yml
+    with:
+      project: ui-${{ matrix.browser }}
+      browser: ${{ matrix.browser }}
+
+  publish:
+    name: Merge reports and publish
+    needs: [api, a11y, ui]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: blob-*
+          path: all-blob-reports
+          merge-multiple: true
+
+      - name: Merge reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: reports/results.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+        run: npx playwright merge-reports --reporter=json,html all-blob-reports
+
+      - name: Fetch previous history
+        run: curl -sf "$DASHBOARD_URL/history.json" -o previous-history.json || echo '[]' > previous-history.json
+
+      - name: Build dashboard
+        run: |
+          node scripts/build-metrics.mjs --history previous-history.json --out site
+          cp -r playwright-report site/report
+          cat site/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,9 @@
+node_modules
+playwright-report
+test-results
+reports
+site
+package-lock.json
+.claude/agents
+blob-report
+all-blob-reports

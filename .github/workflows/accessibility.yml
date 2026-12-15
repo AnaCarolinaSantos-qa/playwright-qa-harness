@@ -1,0 +1,20 @@
+name: Accessibility
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'specs/**', '.claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y:
+    uses: ./.github/workflows/_playwright.yml
+    with:
+      project: a11y
+      browser: chromium

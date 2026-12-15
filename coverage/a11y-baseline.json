@@ -1,0 +1,8 @@
+{
+  "$comment": "Serious/critical axe-core violations that already exist in the application under test (Juice Shop v20.5.0). Tests fail only on violations not listed here. Remove an entry once the issue is fixed upstream.",
+  "pages": {
+    "login": ["label", "label-content-name-mismatch"],
+    "register": ["label", "label-content-name-mismatch"],
+    "search": ["label", "label-content-name-mismatch", "color-contrast"]
+  }
+}

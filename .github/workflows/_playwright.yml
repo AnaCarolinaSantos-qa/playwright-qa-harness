@@ -1,0 +1,91 @@
+# Reusable job: runs one Playwright project against a fresh Juice Shop container
+# and uploads a blob report, so callers can merge results from parallel jobs.
+name: Playwright project
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: Playwright project to run (api, a11y, ui-chromium, ui-firefox)
+        required: true
+        type: string
+      browser:
+        description: Browser to install; empty for API-only projects
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ inputs.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop:v20.5.0
+        ports:
+          - 3000:3000
+    env:
+      CI: true
+      BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Resolve Playwright version
+        if: inputs.browser != ''
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache browser
+        if: inputs.browser != ''
+        id: browser-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ inputs.browser }}-${{ steps.pw.outputs.version }}
+
+      - name: Install browser
+        if: inputs.browser != '' && steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ inputs.browser }}
+
+      - name: Install browser system dependencies
+        if: inputs.browser != '' && steps.browser-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ inputs.browser }}
+
+      - name: Wait for the application under test
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf "$BASE_URL/rest/admin/application-version" > /dev/null && exit 0
+            sleep 2
+          done
+          echo "Application did not start in time" >&2
+          exit 1
+
+      - name: Run ${{ inputs.project }}
+        run: npx playwright test --project=${{ inputs.project }}
+
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: blob-${{ inputs.project }}
+          path: blob-report/
+          retention-days: 7
+
+      - name: Upload traces of failures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failures-${{ inputs.project }}
+          path: test-results/
+          retention-days: 14
