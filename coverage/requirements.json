@@ -1,0 +1,91 @@
+{
+  "$comment": "Functional requirements and risks covered by the suite. Tests link to these ids with covers('ID'). A requirement with no linked test shows up as a gap in the dashboard.",
+  "requirements": [
+    {
+      "id": "AUTH-01",
+      "area": "Authentication",
+      "title": "A visitor can create an account",
+      "risk": "high"
+    },
+    {
+      "id": "AUTH-02",
+      "area": "Authentication",
+      "title": "A registered user can sign in",
+      "risk": "high"
+    },
+    {
+      "id": "AUTH-03",
+      "area": "Authentication",
+      "title": "Invalid credentials are rejected with a clear message",
+      "risk": "high"
+    },
+    {
+      "id": "AUTH-04",
+      "area": "Authentication",
+      "title": "An email address cannot be registered twice",
+      "risk": "medium"
+    },
+    { "id": "AUTH-05", "area": "Authentication", "title": "A user can sign out", "risk": "medium" },
+    {
+      "id": "CAT-01",
+      "area": "Catalog",
+      "title": "The product catalog is listed with a valid contract",
+      "risk": "high"
+    },
+    {
+      "id": "CAT-02",
+      "area": "Catalog",
+      "title": "Search returns only matching products",
+      "risk": "medium"
+    },
+    {
+      "id": "CAT-03",
+      "area": "Catalog",
+      "title": "Search with no match returns an empty result",
+      "risk": "low"
+    },
+    { "id": "CAT-04", "area": "Catalog", "title": "Product reviews are available", "risk": "low" },
+    {
+      "id": "BSK-01",
+      "area": "Basket",
+      "title": "A new user starts with an empty basket",
+      "risk": "medium"
+    },
+    {
+      "id": "BSK-02",
+      "area": "Basket",
+      "title": "A product can be added to the basket",
+      "risk": "high"
+    },
+    {
+      "id": "BSK-03",
+      "area": "Basket",
+      "title": "The quantity of a basket item can be changed",
+      "risk": "medium"
+    },
+    {
+      "id": "BSK-04",
+      "area": "Basket",
+      "title": "A product can be removed from the basket",
+      "risk": "medium"
+    },
+    {
+      "id": "SEC-01",
+      "area": "Access control",
+      "title": "Protected endpoints reject anonymous requests",
+      "risk": "high"
+    },
+    {
+      "id": "CHK-01",
+      "area": "Checkout",
+      "title": "A user can place an order with an address and payment method",
+      "risk": "high"
+    },
+    {
+      "id": "A11Y-01",
+      "area": "Accessibility",
+      "title": "Key pages introduce no new critical accessibility violations",
+      "risk": "medium"
+    }
+  ]
+}
