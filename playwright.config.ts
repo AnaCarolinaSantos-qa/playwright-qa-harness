@@ -13,12 +13,16 @@ export default defineConfig({
   workers: env.isCI ? 2 : undefined,
   timeout: 30_000,
   expect: { timeout: 7_500 },
-  reporter: [
-    [env.isCI ? 'github' : 'list'],
-    ['html', { open: 'never', outputFolder: 'playwright-report' }],
-    ['json', { outputFile: 'reports/results.json' }],
-    ['junit', { outputFile: 'reports/junit.xml' }],
-  ],
+  // In CI each project runs in its own job and writes a blob report; the
+  // dashboard workflow merges them into one HTML + JSON report.
+  reporter: env.isCI
+    ? [['github'], ['blob', { outputDir: 'blob-report' }]]
+    : [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'playwright-report' }],
+        ['json', { outputFile: 'reports/results.json' }],
+        ['junit', { outputFile: 'reports/junit.xml' }],
+      ],
   use: {
     baseURL: env.baseURL,
     trace: 'retain-on-first-failure',

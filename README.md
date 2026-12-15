@@ -1,6 +1,9 @@
 # playwright-qa-harness
 
-[![CI](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ci.yml)
+[![Static checks](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/static-checks.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/static-checks.yml)
+[![API tests](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/api-tests.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/api-tests.yml)
+[![UI tests](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ui-tests.yml)
+[![Quality dashboard](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/quality-dashboard.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/quality-dashboard.yml)
 ![Testes](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Ftests.json)
 ![Taxa de sucesso](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Fpass-rate.json)
 ![Flaky](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Fflaky.json)
@@ -56,7 +59,7 @@ flowchart LR
 ```
 
 ```
-├── .github/workflows/ci.yml   # lint, tipos, testes, dashboard (push, PR e diário)
+├── .github/workflows/       # pipelines separados (ver "Pipelines de CI")
 ├── coverage/
 │   ├── requirements.json      # catálogo de requisitos e riscos
 │   ├── endpoints.json         # catálogo de endpoints em escopo
@@ -114,9 +117,23 @@ npm run app:down
 
 Variáveis de ambiente opcionais: `BASE_URL` (padrão `http://localhost:3000`), `PW_CHROMIUM_EXECUTABLE` (Chromium já instalado) e `PW_VIDEO=off` (sem gravação de vídeo).
 
+## Pipelines de CI
+
+Cada responsabilidade tem o próprio workflow, e os jobs rodam em paralelo:
+
+| Workflow                | Quando roda                     | O que faz                                                                              |
+| ----------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
+| `static-checks.yml`     | Pull request                    | ESLint, `tsc` e Prettier                                                               |
+| `api-tests.yml`         | Pull request que muda código    | Projeto `api`, sem instalar navegador                                                  |
+| `ui-tests.yml`          | Pull request que muda código    | Projetos `ui-chromium` e `ui-firefox` em paralelo (matriz)                             |
+| `quality-dashboard.yml` | Push na `main`, diário e manual | Todas as suítes em paralelo, junta os relatórios e publica o dashboard no GitHub Pages |
+| `_playwright.yml`       | Reutilizável                    | Sobe o Juice Shop como serviço, roda um projeto e envia um _blob report_               |
+
+Otimizações: cache do npm e dos navegadores do Playwright (chave pela versão do Playwright), instalação só do navegador necessário, PRs que mudam apenas documentação não rodam testes, execuções antigas do mesmo PR são canceladas e os relatórios dos jobs paralelos são unidos com `playwright merge-reports`.
+
 ## Métricas e cobertura
 
-O pipeline roda a cada push, a cada pull request e **diariamente às 06:00 (horário de Brasília)**. Em cada execução na `main`, `scripts/build-metrics.mjs` lê o relatório JSON do Playwright e publica no GitHub Pages:
+O workflow **Quality dashboard** roda a cada push na `main` e **diariamente às 06:00 (horário de Brasília)**. Em cada execução, `scripts/build-metrics.mjs` lê o relatório JSON do Playwright e publica no GitHub Pages:
 
 - **Taxa de sucesso, duração e testes flaky**, com histórico das últimas 120 execuções.
 - **Cobertura de requisitos e riscos**: percentual do catálogo `coverage/requirements.json` coberto por testes que passaram, com a lista do que falta.

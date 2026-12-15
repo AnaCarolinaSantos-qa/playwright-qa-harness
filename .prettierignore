@@ -5,3 +5,5 @@ reports
 site
 package-lock.json
 .claude/agents
+blob-report
+all-blob-reports

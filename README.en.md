@@ -1,6 +1,9 @@
 # playwright-qa-harness
 
-[![CI](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ci.yml)
+[![Static checks](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/static-checks.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/static-checks.yml)
+[![API tests](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/api-tests.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/api-tests.yml)
+[![UI tests](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/ui-tests.yml)
+[![Quality dashboard](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/quality-dashboard.yml/badge.svg)](https://github.com/AnaCarolinaSantos-qa/playwright-qa-harness/actions/workflows/quality-dashboard.yml)
 ![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Ftests.json)
 ![Pass rate](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Fpass-rate.json)
 ![Flaky](https://img.shields.io/endpoint?url=https%3A%2F%2Fanacarolinasantos-qa.github.io%2Fplaywright-qa-harness%2Fbadges%2Fflaky.json)
@@ -56,7 +59,7 @@ flowchart LR
 ```
 
 ```
-├── .github/workflows/ci.yml   # lint, types, tests, dashboard (push, PR and daily)
+├── .github/workflows/       # separate pipelines (see "CI pipelines")
 ├── coverage/
 │   ├── requirements.json      # requirement and risk catalog
 │   ├── endpoints.json         # in-scope endpoint catalog
@@ -114,9 +117,23 @@ npm run app:down
 
 Optional environment variables: `BASE_URL` (default `http://localhost:3000`), `PW_CHROMIUM_EXECUTABLE` (preinstalled Chromium) and `PW_VIDEO=off` (no video recording).
 
+## CI pipelines
+
+Each concern has its own workflow, and jobs run in parallel:
+
+| Workflow                | When it runs                     | What it does                                                                            |
+| ----------------------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+| `static-checks.yml`     | Pull request                     | ESLint, `tsc` and Prettier                                                              |
+| `api-tests.yml`         | Pull request that changes code   | `api` project, no browser install                                                       |
+| `ui-tests.yml`          | Pull request that changes code   | `ui-chromium` and `ui-firefox` in parallel (matrix)                                     |
+| `quality-dashboard.yml` | Push to `main`, daily and manual | Every suite in parallel, merges the reports and publishes the dashboard to GitHub Pages |
+| `_playwright.yml`       | Reusable                         | Starts Juice Shop as a service, runs one project and uploads a blob report              |
+
+Optimizations: npm and Playwright browser caches (keyed by Playwright version), only the needed browser is installed, documentation-only PRs skip the test runs, superseded runs of the same PR are cancelled, and reports from parallel jobs are merged with `playwright merge-reports`.
+
 ## Metrics and coverage
 
-The pipeline runs on every push, every pull request and **daily at 09:00 UTC**. On every run on `main`, `scripts/build-metrics.mjs` reads the Playwright JSON report and publishes to GitHub Pages:
+The **Quality dashboard** workflow runs on every push to `main` and **daily at 09:00 UTC**. On every run, `scripts/build-metrics.mjs` reads the Playwright JSON report and publishes to GitHub Pages:
 
 - **Pass rate, duration and flaky tests**, with the history of the last 120 runs.
 - **Requirement and risk coverage**: share of `coverage/requirements.json` covered by passing tests, with the list of gaps.

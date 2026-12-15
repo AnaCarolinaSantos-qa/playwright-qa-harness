@@ -1,0 +1,25 @@
+name: UI tests
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'specs/**', '.claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    name: ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    uses: ./.github/workflows/_playwright.yml
+    with:
+      project: ui-${{ matrix.browser }}
+      browser: ${{ matrix.browser }}

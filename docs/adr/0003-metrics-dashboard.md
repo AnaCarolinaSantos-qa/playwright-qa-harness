@@ -9,7 +9,7 @@ Suite health and coverage should be visible without running anything, and should
 
 ## Decision
 
-A dependency-free Node script (`scripts/build-metrics.mjs`) reads the JSON report and the coverage catalogs and generates `metrics.json`, `history.json`, shields.io badges and a static dashboard. CI runs it on `main` (push and a daily schedule) and deploys it to GitHub Pages together with the Playwright HTML report. The previous `history.json` is downloaded from the published site and extended.
+A dependency-free Node script (`scripts/build-metrics.mjs`) reads the JSON report and the coverage catalogs and generates `metrics.json`, `history.json`, shields.io badges and a static dashboard. The `quality-dashboard.yml` workflow runs every project in parallel jobs, merges their blob reports with `playwright merge-reports`, runs the script on `main` (push and a daily schedule) and deploys the result to GitHub Pages together with the Playwright HTML report. The previous `history.json` is downloaded from the published site and extended.
 
 ## Consequences
 
