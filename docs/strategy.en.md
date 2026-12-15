@@ -56,7 +56,7 @@ Juice Shop already has some known violations. They are recorded in `coverage/a11
 A PR is ready only when:
 
 1. Lint, type checking and formatting pass.
-2. Every suite passes on Chromium and Firefox.
+2. The API suite, the UI on Chromium and Firefox, and accessibility pass, each in its own workflow.
 3. No covered requirement moves to "failing".
 
 ## Tracked metrics

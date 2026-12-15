@@ -15,7 +15,17 @@
 
 Harness de automação de testes com **Playwright + TypeScript** que cobre as camadas de **API, UI e acessibilidade** de uma aplicação web real, com métricas de qualidade publicadas e atualizadas diariamente.
 
-📊 **[Dashboard de qualidade](https://anacarolinasantos-qa.github.io/playwright-qa-harness/)**: tendência de taxa de sucesso e duração, cobertura de requisitos e de endpoints, testes instáveis e o relatório completo do Playwright da última execução.
+📊 **[Dashboard de qualidade](https://anacarolinasantos-qa.github.io/playwright-qa-harness/)**: tendência de taxa de sucesso e duração, cobertura de requisitos e de endpoints, testes instáveis, histórico de execuções e o relatório completo do Playwright da última execução. Ele é publicado no GitHub Pages pelo workflow `quality-dashboard.yml`, e os badges de métricas acima leem os dados dessa publicação.
+
+## O que é testado
+
+| Suíte          | Projeto Playwright          | Testes          | Cobertura                                                                                                                                                                                                    |
+| -------------- | --------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| API            | `api`                       | 15              | Cadastro, e-mail duplicado, login válido e inválido, perguntas de segurança, catálogo e busca com contrato (zod), avaliações, carrinho (adicionar, alterar quantidade, remover) e bloqueio de acesso anônimo |
+| UI             | `ui-chromium`, `ui-firefox` | 9 por navegador | Cadastro, login, erro de login, logout, busca com e sem resultado, adicionar e remover do carrinho, e o teste _seed_ dos agentes                                                                             |
+| Acessibilidade | `a11y`                      | 3               | Páginas de login, cadastro e catálogo com axe-core (WCAG 2.1 A/AA) e baseline de problemas conhecidos                                                                                                        |
+
+Cada rodada completa executa 36 testes. O único requisito do catálogo ainda sem teste é o checkout (`CHK-01`), que está no roadmap.
 
 ## Aplicação sob teste
 
@@ -60,7 +70,14 @@ flowchart LR
 ```
 
 ```
-├── .github/workflows/       # pipelines separados (ver "Pipelines de CI")
+├── .claude/agents/            # agentes de teste do Playwright (planner, generator, healer)
+├── .github/workflows/
+│   ├── _playwright.yml        # job reutilizável: app + um projeto + blob report
+│   ├── static-checks.yml      # ESLint, tsc, Prettier
+│   ├── api-tests.yml          # projeto api
+│   ├── ui-tests.yml           # projetos ui-chromium e ui-firefox
+│   ├── accessibility.yml      # projeto a11y
+│   └── quality-dashboard.yml  # todas as suítes + publicação no GitHub Pages
 ├── coverage/
 │   ├── requirements.json      # catálogo de requisitos e riscos
 │   ├── endpoints.json         # catálogo de endpoints em escopo
@@ -69,7 +86,8 @@ flowchart LR
 │   ├── strategy.md            # estratégia de testes (PT)
 │   ├── strategy.en.md         # test strategy (EN)
 │   └── adr/                   # registros de decisão de arquitetura
-├── scripts/build-metrics.mjs  # gera métricas, badges e o dashboard
+├── scripts/build-metrics.mjs  # gera métricas, histórico, badges e o dashboard
+├── specs/                     # planos de teste em markdown para os agentes
 ├── src/
 │   ├── a11y/                  # verificação axe com baseline
 │   ├── api/clients/           # um cliente por recurso, registra endpoints chamados
@@ -77,11 +95,15 @@ flowchart LR
 │   ├── config/                # configuração por variáveis de ambiente
 │   ├── data/                  # factories e dados de referência
 │   ├── fixtures/              # fixtures do Playwright e helper covers()
-│   └── ui/                    # page objects e componentes
-└── tests/
-    ├── api/                   # autenticação, catálogo, carrinho, controle de acesso
-    ├── ui/                    # jornadas de usuário
-    └── a11y/                  # acessibilidade das páginas principais
+│   └── ui/                    # page objects (pages/) e componentes (components/)
+├── tests/
+│   ├── api/                   # autenticação, catálogo, carrinho, controle de acesso
+│   ├── ui/                    # jornadas de usuário + seed dos agentes
+│   └── a11y/                  # acessibilidade das páginas principais
+├── .mcp.json                  # servidor MCP de testes do Playwright
+├── CLAUDE.md                  # guia do projeto para agentes
+├── docker-compose.yml         # Juice Shop v20.5.0 com healthcheck
+└── playwright.config.ts       # projetos api, ui-chromium, ui-firefox e a11y
 ```
 
 ## Estratégia em resumo
@@ -103,7 +125,7 @@ Pré-requisitos: Node.js 22+ e Docker.
 npm ci
 npx playwright install --with-deps chromium firefox
 npm run app:up          # sobe o Juice Shop em http://localhost:3000
-npm test                # todas as suítes
+npm test                # todos os projetos: api, ui-chromium, ui-firefox, a11y
 npm run app:down
 ```
 
@@ -147,6 +169,8 @@ Sobre o que **não** é medido: cobertura de código do Juice Shop. A aplicaçã
 
 Lacunas atuais aparecem no próprio dashboard, como o fluxo de checkout (`CHK-01`), previsto no roadmap.
 
+Para ver o dashboard localmente sem publicar nada: rode os testes e depois `npm run metrics`, que gera `site/index.html`.
+
 ## Uso com agentes de IA
 
 O repositório inclui os [agentes de teste oficiais do Playwright](https://playwright.dev/docs/test-agents), gerados com `npx playwright init-agents --loop=claude`:
@@ -162,7 +186,7 @@ Eles usam o servidor MCP de testes do Playwright (`.mcp.json`) e partem de `test
 1. Use as fixtures de `@src/fixtures` (`session`, `authenticatedPage`, page objects e clientes).
 2. Declare o que o teste cobre: `{ tag: ['@smoke'], annotation: covers('BSK-02') }`. Requisito novo entra em `coverage/requirements.json`.
 3. Siga Arrange / Act / Assert, prepare dados pela API e verifique pela camada que está sob teste.
-4. Rode `npm run lint && npm run typecheck` antes de abrir o PR.
+4. Antes de abrir o PR, rode `npm run lint && npm run typecheck && npm run format:check` e confirme a estabilidade com `npx playwright test <arquivo> --repeat-each=5`.
 
 ## Roadmap
 
