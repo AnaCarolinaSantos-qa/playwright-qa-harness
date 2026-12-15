@@ -127,6 +127,16 @@ What is **not** measured: code coverage of Juice Shop. The application is third-
 
 Current gaps show up on the dashboard itself, such as the checkout flow (`CHK-01`), which is on the roadmap.
 
+## Working with AI agents
+
+The repository ships Playwright's official [test agents](https://playwright.dev/docs/test-agents), generated with `npx playwright init-agents --loop=claude`:
+
+- **planner** explores the application and writes test plans in `specs/`;
+- **generator** turns a plan into runnable specs;
+- **healer** runs failing tests and proposes fixes.
+
+They use Playwright's test MCP server (`.mcp.json`) and start from `tests/ui/seed.spec.ts`, which opens the catalog signed in as a synthetic user. [CLAUDE.md](CLAUDE.md) summarizes the project's commands, layout and conventions for any agent. Start the application with `npm run app:up` before using the agents.
+
 ## Adding a test
 
 1. Use the fixtures from `@src/fixtures` (`session`, `authenticatedPage`, page objects and clients).

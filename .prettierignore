@@ -4,3 +4,4 @@ test-results
 reports
 site
 package-lock.json
+.claude/agents

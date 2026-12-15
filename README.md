@@ -127,6 +127,16 @@ Sobre o que **não** é medido: cobertura de código do Juice Shop. A aplicaçã
 
 Lacunas atuais aparecem no próprio dashboard, como o fluxo de checkout (`CHK-01`), previsto no roadmap.
 
+## Uso com agentes de IA
+
+O repositório inclui os [agentes de teste oficiais do Playwright](https://playwright.dev/docs/test-agents), gerados com `npx playwright init-agents --loop=claude`:
+
+- **planner** explora a aplicação e escreve planos de teste em `specs/`;
+- **generator** transforma um plano em specs executáveis;
+- **healer** executa testes que falham e propõe correções.
+
+Eles usam o servidor MCP de testes do Playwright (`.mcp.json`) e partem de `tests/ui/seed.spec.ts`, que abre o catálogo já logado com um usuário sintético. O [CLAUDE.md](CLAUDE.md) resume comandos, estrutura e convenções do projeto para qualquer agente. Suba a aplicação com `npm run app:up` antes de usar os agentes.
+
 ## Como adicionar um teste
 
 1. Use as fixtures de `@src/fixtures` (`session`, `authenticatedPage`, page objects e clientes).
