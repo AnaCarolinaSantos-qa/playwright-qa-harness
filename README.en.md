@@ -15,7 +15,17 @@
 
 Test automation harness built with **Playwright + TypeScript** that covers the **API, UI and accessibility** layers of a real web application, with quality metrics published and refreshed daily.
 
-📊 **[Quality dashboard](https://anacarolinasantos-qa.github.io/playwright-qa-harness/)**: pass-rate and duration trends, requirement and endpoint coverage, flaky tests and the full Playwright report of the latest run.
+📊 **[Quality dashboard](https://anacarolinasantos-qa.github.io/playwright-qa-harness/)**: pass-rate and duration trends, requirement and endpoint coverage, flaky tests, run history and the full Playwright report of the latest run. It is published to GitHub Pages by the `quality-dashboard.yml` workflow, and the metric badges above read their data from that site.
+
+## What is tested
+
+| Suite         | Playwright project          | Tests         | Coverage                                                                                                                                                                                       |
+| ------------- | --------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API           | `api`                       | 15            | Sign up, duplicate email, valid and invalid sign in, security questions, catalog and search with contracts (zod), reviews, basket (add, change quantity, remove) and blocking anonymous access |
+| UI            | `ui-chromium`, `ui-firefox` | 9 per browser | Sign up, sign in, sign-in error, sign out, search with and without results, add to and remove from the basket, and the agents' _seed_ test                                                     |
+| Accessibility | `a11y`                      | 3             | Sign-in, registration and catalog pages with axe-core (WCAG 2.1 A/AA) and a baseline of known issues                                                                                           |
+
+Each full run executes 36 tests. The only catalog requirement without a test yet is checkout (`CHK-01`), which is on the roadmap.
 
 ## Application under test
 
@@ -60,7 +70,14 @@ flowchart LR
 ```
 
 ```
-├── .github/workflows/       # separate pipelines (see "CI pipelines")
+├── .claude/agents/            # Playwright test agents (planner, generator, healer)
+├── .github/workflows/
+│   ├── _playwright.yml        # reusable job: app + one project + blob report
+│   ├── static-checks.yml      # ESLint, tsc, Prettier
+│   ├── api-tests.yml          # api project
+│   ├── ui-tests.yml           # ui-chromium and ui-firefox projects
+│   ├── accessibility.yml      # a11y project
+│   └── quality-dashboard.yml  # every suite + GitHub Pages publishing
 ├── coverage/
 │   ├── requirements.json      # requirement and risk catalog
 │   ├── endpoints.json         # in-scope endpoint catalog
@@ -69,7 +86,8 @@ flowchart LR
 │   ├── strategy.md            # test strategy (PT)
 │   ├── strategy.en.md         # test strategy (EN)
 │   └── adr/                   # architecture decision records
-├── scripts/build-metrics.mjs  # builds metrics, badges and the dashboard
+├── scripts/build-metrics.mjs  # builds metrics, history, badges and the dashboard
+├── specs/                     # markdown test plans for the agents
 ├── src/
 │   ├── a11y/                  # axe check with baseline
 │   ├── api/clients/           # one client per resource, records called endpoints
@@ -77,11 +95,15 @@ flowchart LR
 │   ├── config/                # environment-driven configuration
 │   ├── data/                  # factories and reference data
 │   ├── fixtures/              # Playwright fixtures and the covers() helper
-│   └── ui/                    # page objects and components
-└── tests/
-    ├── api/                   # authentication, catalog, basket, access control
-    ├── ui/                    # user journeys
-    └── a11y/                  # accessibility of the main pages
+│   └── ui/                    # page objects (pages/) and components (components/)
+├── tests/
+│   ├── api/                   # authentication, catalog, basket, access control
+│   ├── ui/                    # user journeys + agents' seed
+│   └── a11y/                  # accessibility of the main pages
+├── .mcp.json                  # Playwright test MCP server
+├── CLAUDE.md                  # project guide for agents
+├── docker-compose.yml         # Juice Shop v20.5.0 with healthcheck
+└── playwright.config.ts       # api, ui-chromium, ui-firefox and a11y projects
 ```
 
 ## Strategy at a glance
@@ -103,7 +125,7 @@ Prerequisites: Node.js 22+ and Docker.
 npm ci
 npx playwright install --with-deps chromium firefox
 npm run app:up          # starts Juice Shop at http://localhost:3000
-npm test                # every suite
+npm test                # every project: api, ui-chromium, ui-firefox, a11y
 npm run app:down
 ```
 
@@ -147,6 +169,8 @@ What is **not** measured: code coverage of Juice Shop. The application is third-
 
 Current gaps show up on the dashboard itself, such as the checkout flow (`CHK-01`), which is on the roadmap.
 
+To see the dashboard locally without publishing anything, run the tests and then `npm run metrics`, which writes `site/index.html`.
+
 ## Working with AI agents
 
 The repository ships Playwright's official [test agents](https://playwright.dev/docs/test-agents), generated with `npx playwright init-agents --loop=claude`:
@@ -162,7 +186,7 @@ They use Playwright's test MCP server (`.mcp.json`) and start from `tests/ui/see
 1. Use the fixtures from `@src/fixtures` (`session`, `authenticatedPage`, page objects and clients).
 2. Declare what the test covers: `{ tag: ['@smoke'], annotation: covers('BSK-02') }`. New requirements go in `coverage/requirements.json`.
 3. Follow Arrange / Act / Assert, prepare data through the API and verify through the layer under test.
-4. Run `npm run lint && npm run typecheck` before opening a PR.
+4. Before opening a PR, run `npm run lint && npm run typecheck && npm run format:check` and check stability with `npx playwright test <file> --repeat-each=5`.
 
 ## Roadmap
 

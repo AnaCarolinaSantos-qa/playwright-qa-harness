@@ -56,7 +56,7 @@ O Juice Shop já tem algumas violações conhecidas. Elas ficam registradas em `
 Um PR só está pronto quando:
 
 1. Lint, checagem de tipos e formatação passam.
-2. Todas as suítes passam no Chromium e no Firefox.
+2. A suíte de API, a UI no Chromium e no Firefox e a acessibilidade passam, cada uma no seu workflow.
 3. Nenhum requisito coberto passa para o estado "falhando".
 
 ## Métricas acompanhadas
