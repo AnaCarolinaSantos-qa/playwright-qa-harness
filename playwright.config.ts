@@ -16,7 +16,7 @@ export default defineConfig({
   // In CI each project runs in its own job and writes a blob report; the
   // dashboard workflow merges them into one HTML + JSON report.
   reporter: env.isCI
-    ? [['github'], ['blob', { outputDir: 'blob-report' }]]
+    ? [['list'], ['github'], ['blob', { outputDir: 'blob-report' }]]
     : [
         ['list'],
         ['html', { open: 'never', outputFolder: 'playwright-report' }],
